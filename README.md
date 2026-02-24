@@ -1,17 +1,3 @@
----
-dataset:
-- soil-ai-lab/dummy-soil-dataset
-framework:
-- torch
-- flower
-tags:
-- federated-learning
-- soil-ai
-- regression
-- cnn
-- agriculture
----
-
 # 🌱 FedLer-Farms
 
 Federated Learning for Soil Property Prediction.
