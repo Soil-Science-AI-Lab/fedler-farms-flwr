@@ -12,176 +12,232 @@ tags:
 - agriculture
 ---
 
-# FedLer-Farms
+# 🌱 FedLer-Farms
 
-Federated Learning for Soil Property Prediction using 1D CNN models.
+Federated Learning for Soil Property Prediction.
 
-This Flower application demonstrates how soil spectral data can be used
-to train a multi-target regression model in a federated setting. The
-goal is to enable collaborative soil modeling across distributed data
-sources without sharing raw data.
 
-The methodology is aligned with:
+## Associated Publication
 
-AI-Driven Soil and Ecosystem Services Monitoring for Everyone\
-Soil & Tillage Research (Elsevier)
+This Flower application is aligned with:
+
+**Federated earth-observation models for collaborative farm-scale soil mapping**  
+*International Journal of Applied Earth Observation and Geoinformation, 146, 105067.*  
+
+<i>Gallios, G., Demattê, J.A.M., Tsakiridis, N., Cardoso, M.C., Kritharoula, A., Tziolas, N. (2026)</i> ([Link](https://doi.org/10.1016/j.jag.2025.105067))
 
 
 ## Overview
 
-FedLer-Farms trains a 1D Convolutional Neural Network (CNN) for
-predicting:
+Accurate, privacy-preserving soil information is critical for:
 
--   Clay_gkg_filtered
--   C_gkg_filtered
+- Site-specific nutrient management
+- Carbon accounting
+- Sustainable agricultural practices
 
-Each client trains locally on its partition of soil data. Only model
-parameters are shared with the server for aggregation (FedAvg).
+
+However, laboratory soil analyses remain expensive, resulting in sparse sampling grids at the farm level.
+
+FedLer-Farms demonstrates a federated learning (FL) framework that enables collaborative soil mapping across distributed farms without sharing raw soil data.
+
+The approach:
+
+1. Uses Sentinel-2 derived features (bare-soil composites)
+
+2. Applies a 1D Convolutional Neural Network (CNN)
+
+3. Trains collaboratively using Federated Averaging (FedAvg)
+
+4. Keeps all local soil data on-premise
+
+<br>
+Only encrypted model updates are exchanged.
+
+
+## Methodological Context
+
+The published framework proposes:
+
+- Continental-scale pre-training on a large national archive (53,570 samples)
+
+- Farm-scale federated fine-tuning across 50 farms
+
+- Evaluation under non-IID data conditions
+
+Reported improvements (pre-trained FL vs centralized baseline):
+
+- ↓ 42% median RMSE for clay
+
+- ↓ 31% median RMSE for SOC
+
+- ↑ 33% median RPIQ for clay
+
+- ↑ 25% median RPIQ for SOC
+
+The federated approach also:
+
+- Reduced spatial artefacts
+
+- Preserved fine-scale gradients
+
+- Maintained GDPR/LGPD-style data sovereignty
+
+- Allowed late-joining farms to inherit mature global models
+
+
+## Prediction Targets
+
+This demo application predicts:
+
+- Clay content
+- Soil Organic Carbon
 
 
 ## Model Architecture
 
-The global model is a simple 1D CNN designed for spectral/tabular
-regression.
+Implemented in:
+```
+fedler_farms/model.py
+```
 
-### CNN1D
+**Architecture**:
+- 1D Convolutional layer
+- ReLU
+- 1D Convolutional layer
+- ReLU
+- Optional max pooling
+- Fully connected layer (64 units)
+- Multi-output regression head
 
--   Two 1D convolutional layers
--   Optional max pooling
--   Fully connected regression head
--   Multi-output regression
+Designed for spectral or tabular Sentinel-derived features.
 
-Structure:
-
--   Conv1D (kernel size configurable)
--   ReLU
--   Conv1D
--   ReLU
--   Flatten
--   Fully connected layer (64 units)
--   Output layer (multi-target)
-
-
-Output: Multi-target regression vector
-
-The model is implemented in: ```fedler_farms/model.py```
-
-------------------------------------------------------------------------
 
 ## Dataset
 
-Dummy dataset hosted on Hugging Face: ```soil-ai-lab/dummy-soil-dataset```.
+Demo dataset hosted on Hugging Face:
 
-The dataset contains:
+```
+soil-ai-lab/dummy-soil-dataset
+```
 
--   Spectral or tabular feature columns
--   Target columns:
-    -   Clay_gkg_filtered
-    -   C_gkg_filtered
+The dataset includes:
 
-During simulation, the dataset is partitioned across clients.
+- Feature columns (X1–X10)
+- Targets:
 
+    - Clay_gkg_filtered
+    - C_gkg_filtered
 
+<br>
+⚠️ Note: This is a simplified demonstration dataset.
+
+The full experimental archive described in the paper is not publicly distributed.
 
 ## Installation
-
-Create a virtual environment:
 ```bash
 python -m venv fedler-env
-source fedler-env/bin/activate   
-```
-Upgrade pip:
-```bash
+source fedler-env/bin/activate
 pip install --upgrade pip
-```
-Install dependencies:
-```bash
 pip install -e .
 ```
 
+
 ## Running (Simulation Engine)
 
-Run federated training locally:
+Run fully local federated simulation:
 
-    flwr run . local-simulation
+```bash 
+flwr run . local-simulation --stream
+```
 
 This will:
 
--   Create virtual clients
--   Partition the dataset
--   Train federated CNN
--   Log centralized and distributed metrics
-
-------------------------------------------------------------------------
+- Spawn virtual clients
+- Partition the dataset
+- Train the federated CNN
+- Log metrics
 
 ## Running (Deployment Engine)
 
-1.  Configure a SuperLink in ```\~/.flwr/config.toml```
+This mode simulates real distributed farms.
 
-Example:
-```
-[superlink.fedler]
-options.num-supernodes = 3
-options.backend.client-resources.num-cpus = 2
-```
+### Step 1 — Start SuperLink
 
-2.  Start SuperNodes on each machine
-```
-flower-supernode --insecure --superlink `<SUPERLINK-ADDRESS>`{=html}
+```bash
+flower-superlink --insecure
 ```
 
-3.  Launch federation
+### Step 2 — Start SuperNodes (Clients)
+
+Example with 3 farms:
+
+```bash
+flower-supernode --insecure \
+  --superlink 127.0.0.1:9092 \
+  --clientappio-api-address 127.0.0.1:9101 \
+  --node-config "partition-id=0 num-partitions=3"
 ```
+
+```bash
+flower-supernode --insecure \
+  --superlink 127.0.0.1:9092 \
+  --clientappio-api-address 127.0.0.1:9102 \
+  --node-config "partition-id=1 num-partitions=3"
+```
+
+```bash
+flower-supernode --insecure \
+  --superlink 127.0.0.1:9092 \
+  --clientappio-api-address 127.0.0.1:9103 \
+  --node-config "partition-id=2 num-partitions=3"
+```
+
+### Step 3 — Launch Federated Run
+
+```bash
 flwr run . fedler --stream
 ```
 
-## Configuration
-
-All hyperparameters are defined in pyproject.toml under:
-
-    [tool.flwr.app.config]
-
-Example parameters:
-
--   num-rounds
--   learning-rate
--   batch-size
--   conv1-filters
--   conv2-filters
--   kernel-size
--   use-pooling
-
+Where `fedler` is defined in `pyproject.toml`:
+```TOML
+[tool.flwr.federations.fedler]
+address = "127.0.0.1:9093"
+insecure = true
+```
 
 ## Metrics
 
-After each round the following are logged:
+Per round:
 
--   Centralized loss
--   Distributed loss
--   R2 per target
--   RMSE per target
--   RPIQ per target
+- Centralized loss
+- Distributed loss
+- R² per target
+- RMSE per target
+- RPIQ per target
 
-
-## Project Structure
-
-fedler_farms/
-
--   server_app.py
--   client_app.py
--   dataset.py
--   model.py
--   task.py
-
+Outputs saved to: `outputs/metrics_demo/`.
 
 
 ## Citation
 
-If you use this work, please cite:
+If you use this application, please cite:
 
-AI-Driven Soil and Ecosystem Services Monitoring for Everyone\
-Soil & Tillage Research
+```bibtext
+@article{Gallios2026FedEO,
+  title   = {Federated earth-observation models for collaborative farm-scale soil mapping},
+  journal = {International Journal of Applied Earth Observation and Geoinformation},
+  volume  = {146},
+  pages   = {105067},
+  year    = {2026},
+  doi     = {10.1016/j.jag.2025.105067},
+  author  = {Gallios, G. and Demattê, J.A.M. and Tsakiridis, N. and Cardoso, M.C. and Kritharoula, A. and Tziolas, N.}
+}
+```
 
-------------------------------------------------------------------------
+🔗 Link: https://doi.org/10.1016/j.jag.2025.105067
 
-Developed under Soil-AI-Lab
+## Developed by
+
+Soil Science Artificial Intelligence Laboratory 
+
+University of Florida

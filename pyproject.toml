@@ -21,6 +21,10 @@ dependencies = [
 [tool.flwr.federations.local-simulation]
 options.num-supernodes = 3
 
+[tool.flwr.federations.fedler]
+address = "127.0.0.1:9093"
+insecure = true
+
 [tool.hatch.build.targets.wheel]
 packages = ["fedler_farms"]
 
@@ -60,9 +64,6 @@ conv1-filters = 64
 conv2-filters = 64
 kernel-size = 5
 use-pooling = false
-
-[superlink.fedler]
-address = "127.0.0.1:9093"
 
 options.num-supernodes = 3
 options.backend.client-resources.num-cpus = 2
