@@ -24,7 +24,7 @@ Accurate, privacy-preserving soil information is critical for:
 
 However, laboratory soil analyses remain expensive, resulting in sparse sampling grids at the farm level.
 
-FedLer-Farms demonstrates a federated learning (FL) framework that enables collaborative soil mapping across distributed farms without sharing raw soil data.
+Our project demonstrates a federated learning (FL) framework that enables collaborative soil mapping across distributed farms without sharing raw soil data.
 
 The approach:
 
@@ -35,48 +35,6 @@ The approach:
 3. Trains collaboratively using Federated Averaging (FedAvg)
 
 4. Keeps all local soil data on-premise
-
-<br>
-Only encrypted model updates are exchanged.
-
-
-## Methodological Context
-
-The published framework proposes:
-
-- Continental-scale pre-training on a large national archive (53,570 samples)
-
-- Farm-scale federated fine-tuning across 50 farms
-
-- Evaluation under non-IID data conditions
-
-Reported improvements (pre-trained FL vs centralized baseline):
-
-- ↓ 42% median RMSE for clay
-
-- ↓ 31% median RMSE for SOC
-
-- ↑ 33% median RPIQ for clay
-
-- ↑ 25% median RPIQ for SOC
-
-The federated approach also:
-
-- Reduced spatial artefacts
-
-- Preserved fine-scale gradients
-
-- Maintained GDPR/LGPD-style data sovereignty
-
-- Allowed late-joining farms to inherit mature global models
-
-
-## Prediction Targets
-
-This demo application predicts:
-
-- Clay content
-- Soil Organic Carbon
 
 
 ## Model Architecture
