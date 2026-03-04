@@ -112,7 +112,23 @@ class FarmClient(fl.client.NumPyClient):
 
 def client_fn(context: fl.common.Context) -> fl.client.Client:
     rc = context.run_config
-    partition_id = int(context.node_config["partition-id"])
+
+    # robust partition id 
+    pid = context.node_config.get("partition-id", None)
+
+    num_clients = int(rc_get(rc, "num-clients", default=1))
+
+    if pid is not None:
+        partition_id = int(pid)
+    else:
+        # Try to get a stable node identifier from the context/node_config
+        node_id = getattr(context, "node_id", None) or context.node_config.get("node-id", None)
+
+        if node_id is None:
+            partition_id = 0
+        else:
+            # Deterministic mapping to [0, num_clients-1]
+            partition_id = abs(hash(str(node_id))) % max(num_clients, 1)
 
     hf_dataset = str(rc_get(rc, "hf-dataset"))
     partition_by = str(rc_get(rc, "partition-by", default="farm"))
@@ -140,7 +156,6 @@ def client_fn(context: fl.common.Context) -> fl.client.Client:
         X, y, test_size=val_ratio, random_state=seed, shuffle=True
     )
 
-    # tensors
     X_train_t = torch.tensor(X_train.values, dtype=torch.float32)
     y_train_t = torch.tensor(y_train.values, dtype=torch.float32)
     X_val_t = torch.tensor(X_val.values, dtype=torch.float32)
@@ -178,6 +193,5 @@ def client_fn(context: fl.common.Context) -> fl.client.Client:
         train_cfg=train_cfg,
         outputs_dir=outputs_dir,
     ).to_client()
-
 
 app = fl.client.ClientApp(client_fn=client_fn)

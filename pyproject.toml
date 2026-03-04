@@ -8,8 +8,7 @@ version = "0.1.0"
 description = "Flower app demo: farm clients federated multi-output regression on Sentinel features (X1..X10) in PyTorch."
 license = "Apache-2.0"
 dependencies = [
-  "flwr[simulation]>=1.23.0",
-  #"flwr[simulation]>=1.26.1",
+  "flwr[simulation]>=1.26.1",
   "numpy>=1.23,<2",
   "pandas>=2.0",
   "torch>=2.0",
@@ -18,29 +17,20 @@ dependencies = [
   "flwr-datasets>=0.6.0",
 ]
 
-[tool.flwr.federations.local-simulation]
-options.num-supernodes = 3
-
-[tool.flwr.federations.fedler]
-address = "127.0.0.1:9093"
-insecure = true
-
-[tool.hatch.build.targets.wheel]
-packages = ["fedler_farms"]
-
 [tool.flwr.app]
-publisher = "YOUR_FLOWER_PUBLISHER"
+publisher = "soil-ai-lab"
 
 [tool.flwr.app.components]
 serverapp = "fedler_farms.server_app:app"
 clientapp = "fedler_farms.client_app:app"
 
 [tool.flwr.app.config]
-# federation/simulation
+
+# federation runtime
 num-server-rounds = 5
 num-clients = 3
 
-# HF dataset name
+# dataset
 hf-dataset = "soil-ai-lab/farms_sentinel_demo"
 partition-by = "farm"
 
@@ -59,11 +49,11 @@ early-stop-patience = 10
 # outputs
 metrics-dir = "outputs/metrics_demo"
 
-# model hyperparams
+# model hyperparameters
 conv1-filters = 64
 conv2-filters = 64
 kernel-size = 5
 use-pooling = false
 
-options.num-supernodes = 3
-options.backend.client-resources.num-cpus = 2
+[tool.hatch.build.targets.wheel]
+packages = ["fedler_farms"]

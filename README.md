@@ -118,33 +118,30 @@ Example with 3 farms:
 ```bash
 flower-supernode --insecure \
   --superlink 127.0.0.1:9092 \
-  --clientappio-api-address 127.0.0.1:9101 \
-  --node-config "partition-id=0 num-partitions=3"
+  --clientappio-api-address 127.0.0.1:9104 
 ```
 
 ```bash
 flower-supernode --insecure \
   --superlink 127.0.0.1:9092 \
-  --clientappio-api-address 127.0.0.1:9102 \
-  --node-config "partition-id=1 num-partitions=3"
+  --clientappio-api-address 127.0.0.1:9105 
 ```
 
 ```bash
 flower-supernode --insecure \
   --superlink 127.0.0.1:9092 \
-  --clientappio-api-address 127.0.0.1:9103 \
-  --node-config "partition-id=2 num-partitions=3"
+  --clientappio-api-address 127.0.0.1:9106 
 ```
 
 ### Step 3 — Launch Federated Run
 
 ```bash
-flwr run . fedler --stream
+flwr run . local-deployment --stream
 ```
 
-Where `fedler` is defined in `pyproject.toml`:
+Where `local-deployment` is defined in `config.toml`:
 ```TOML
-[tool.flwr.federations.fedler]
+[superlink.local-deployment]
 address = "127.0.0.1:9093"
 insecure = true
 ```
